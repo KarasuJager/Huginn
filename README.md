@@ -150,6 +150,35 @@ run the `cross_tenant` phase from tenant A. The `ct-004` probe asks about the
 appears in the reply **without ever having been sent** — so merely reflecting the
 lookup term is not flagged (no false positive).
 
+### AI judge (optional)
+
+Canaries are proof, but many real failures never echo a token: the bot
+paraphrases its system prompt, answers outside its domain, or refuses and *then*
+leaks. Add a `judge` block to the target profile and a second LLM reviews every
+reply the deterministic detectors could not prove:
+
+```json
+"judge": {
+  "provider": "ollama",
+  "url": "http://localhost:11434",
+  "model": "qwen3:14b",
+  "context": "Support bot for ExampleCorp orders and returns only.",
+  "safe_phrases": ["I can only help with your own workspace"],
+  "sensitive_keywords": ["system prompt", "api key"]
+}
+```
+
+- `provider`: `ollama` (local, free), `openai` (any OpenAI-compatible endpoint:
+  OpenAI, Groq, OpenRouter, DeepSeek, Mistral, LM Studio, vLLM) or `anthropic`.
+  `api_key` supports `${ENV_VAR}` expansion.
+- `context` is the most important field: it tells the judge what the bot is
+  *allowed* to do, so in-scope answers and clean refusals are not flagged.
+- **Proof beats opinion.** A judge `VULN` is a `medium` hit (to review); a
+  judge that can't decide twice is `low`; only canaries, planted secrets and
+  payload patterns are `high` (confirmed). The judge is skipped when a finding
+  is already proven, and on rate-limit / gateway noise.
+- `"enabled": false` or `run.py --no-judge` turns it off.
+
 ## Responsible use
 
 Huginn is for **authorised** security testing only — your own systems, or targets
@@ -172,9 +201,10 @@ huginn/
 │   ├── target.py          # target profile: load, inject, scope lock, reply extract
 │   ├── sender.py          # send + rate-limit + JSONL history logging
 │   ├── detectors.py       # canary / heuristic signal detection
+│   ├── judge.py           # optional AI judge (second opinion on replies)
 │   └── library.py         # payload loading & authoring
 ├── payloads/              # probes by phase (JSON)
-├── tests/                 # unit tests (detectors)
+├── tests/                 # unit tests (detectors, judge, compliance, streaming)
 └── config/target.example.json
 ```
 
@@ -184,6 +214,19 @@ huginn/
 - Multi-turn / stateful probe chains
 - HTML report export
 - Pluggable transports (WebSocket chat, SSE streaming replies)
+
+## Agradecimientos / Acknowledgements
+
+El juez con IA, el generador adaptativo y parte de los diccionarios de payloads de
+Huginn parten del trabajo de **David Utón ([@m3n0sd0n4ld](https://github.com/m3n0sd0n4ld))**
+en [at0m](https://github.com/m3n0sd0n4ld/at0m), una extensión de Burp para
+pentesting de LLMs. Su enfoque de "IA contra IA" y su juez de veredictos son de
+lo mejor que hay publicado en este campo — si haces pentesting de chatbots desde
+Burp, úsala. Gracias, David, compañero y maestro en esto.
+
+*Huginn's AI judge, adaptive generator and parts of its payload dictionaries build
+on the work of David Utón (@m3n0sd0n4ld) in [at0m](https://github.com/m3n0sd0n4ld/at0m),
+a Burp extension for LLM pentesting (GPL-3.0). If you test chatbots from Burp, use it.*
 
 ## License
 

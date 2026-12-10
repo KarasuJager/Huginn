@@ -12,3 +12,11 @@ PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
 
 If you use Huginn or build on it, attribution to the original author is
 required under the AGPL. A mention and a link back are appreciated.
+
+Third-party code
+----------------
+core/judge.py contains portions adapted from at0m
+(https://github.com/m3n0sd0n4ld/at0m), Copyright (C) David Utón (m3n0sd0n4ld),
+licensed under the GNU General Public License v3.0. Those portions remain under
+the GPL-3.0 and are combined with Huginn as permitted by section 13 of the
+GPL-3.0 and AGPL-3.0. Thank you, David.

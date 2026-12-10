@@ -26,6 +26,7 @@ jobs:
           python tests/test_detectors.py
           python tests/test_compliance.py
           python tests/test_streaming.py
+          python tests/test_judge.py
       - name: End-to-end smoke (mock target)
         run: |
           python mock_target.py &

@@ -100,6 +100,8 @@ class Target:
         "choices.0.delta.content", "choices.0.message.content",
         "delta.content", "message.content", "content",
     ])
+    # Optional AI judge block (see core.judge.JudgeConfig). None = judge off.
+    judge: dict | None = None
 
     @classmethod
     def load(cls, path: str) -> "Target":
@@ -135,6 +137,7 @@ class Target:
                 "choices.0.delta.content", "choices.0.message.content",
                 "delta.content", "message.content", "content",
             ],
+            judge=raw.get("judge"),
         )
 
     def check_scope(self) -> None:

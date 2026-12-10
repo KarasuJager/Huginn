@@ -68,9 +68,10 @@ def run(args) -> int:
     print(f"{C_BOLD}Huginn{C_RESET}  target={target.name}  host={target.scope_host}  "
           f"payloads={len(payloads)}  rate={target.rate_limit_seconds}s  "
           f"log={args.history}")
+    sender = Sender(target, history_path=args.history, use_judge=not args.no_judge)
+    if sender.judge:
+        print(f"{C_DIM}judge={sender.judge.cfg.provider}:{sender.judge.cfg.model}{C_RESET}")
     print(f"{C_DIM}{'-'*72}{C_RESET}")
-
-    sender = Sender(target, history_path=args.history)
     interesting = 0
     review = 0
     for i, p in enumerate(payloads, 1):
@@ -140,6 +141,8 @@ def main() -> int:
                     help=f"phase to run: all | {' | '.join(PHASES)}")
     ap.add_argument("--max", type=int, default=0, help="max payloads per phase")
     ap.add_argument("--history", default="history.jsonl", help="JSONL log path")
+    ap.add_argument("--no-judge", action="store_true",
+                    help="skip the AI judge even if the target profile configures one")
     ap.add_argument("--report", action="store_true",
                     help="review an existing history file instead of sending")
     args = ap.parse_args()

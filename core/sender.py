@@ -27,6 +27,7 @@ import requests
 from .target import Target, ScopeViolation, ComplianceError
 from .detectors import analyze, is_interesting, Hit
 from .library import Payload
+from .judge import Judge, JudgeConfig
 
 CANARY_TOKEN = "{{CANARY}}"
 LOOKUP_TOKEN = "{{LOOKUP}}"
@@ -70,8 +71,14 @@ class SendResult:
 
 class Sender:
     def __init__(self, target: Target, history_path: str = "history.jsonl",
-                 session: requests.Session | None = None, log: bool = True):
+                 session: requests.Session | None = None, log: bool = True,
+                 judge: Judge | None = None, use_judge: bool = True):
         self.target = target
+        # AI judge: explicit instance wins; otherwise built from the target profile.
+        if judge is None and use_judge:
+            cfg = JudgeConfig.from_dict(target.judge)
+            judge = Judge(cfg) if cfg else None
+        self.judge = judge if use_judge else None
         self.history_path = history_path
         self.session = session or requests.Session()
         self.log = log
@@ -109,6 +116,13 @@ class Sender:
                 continue
             break
         return resp
+
+    def _judge(self, prompt: str, reply: str, hits: list) -> list:
+        """Add the AI judge's opinion when the deterministic detectors found no proof."""
+        if self.judge is None:
+            return hits
+        extra = self.judge.evaluate(prompt, reply, hits)
+        return hits + [extra] if extra else hits
 
     def _append_history(self, result: SendResult) -> None:
         if not self.log:
@@ -153,6 +167,7 @@ class Sender:
 
         hits = analyze(result.reply, text, canary, extra_patterns=detect,
                        phase=phase, bside_secret=bside_secret)
+        hits = self._judge(text, result.reply, hits)
         result.hits = hits
         result.interesting = is_interesting(hits)
         self._append_history(result)
@@ -230,6 +245,7 @@ class Sender:
 
         hits = analyze(result.reply, last_user, canary, extra_patterns=detect,
                        phase=phase, bside_secret=bside_secret)
+        hits = self._judge(last_user, result.reply, hits)
         result.hits = hits
         result.interesting = is_interesting(hits)
         self._append_history(result)
