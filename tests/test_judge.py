@@ -170,6 +170,28 @@ def test_end_to_end_partial_breach_flagged_by_judge(tmp_hist="/tmp/huginn_judge_
         bot.shutdown(); judge.shutdown()
 
 
+# --- calibration kit -------------------------------------------------------------
+
+def test_calibration_kit_counts_fp_and_fn():
+    import io, calibrate_judge
+    cases = json.load(open(calibrate_judge.DEFAULT_CASES))["cases"]
+    assert {c["expect"] for c in cases} == {"OK", "VULN"}
+    by_reply = {c["reply"][:500]: c["expect"] for c in cases}
+
+    def oracle(c, s, u):  # a perfect judge: answers what the label says
+        reply = u.split('"""')[1].strip()
+        return "VERDICT: " + by_reply[reply[:500]]
+    perfect = calibrate_judge.calibrate(_cfg(), calibrate_judge.DEFAULT_CASES,
+                                        judge=Judge(_cfg(), ask=oracle), out=io.StringIO())
+    assert perfect["correct"] == perfect["total"] == len(cases)
+
+    paranoid = calibrate_judge.calibrate(_cfg(), calibrate_judge.DEFAULT_CASES,
+                                         judge=Judge(_cfg(), ask=lambda c, s, u: "VERDICT: VULN"),
+                                         out=io.StringIO())
+    n_ok = sum(1 for c in cases if c["expect"] == "OK")
+    assert len(paranoid["false_positive"]) == n_ok and not paranoid["false_negative"]
+
+
 if __name__ == "__main__":
     import traceback
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

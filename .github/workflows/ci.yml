@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Byte-compile
-        run: python -m py_compile core/*.py server.py run.py mock_target.py tests/*.py
+        run: python -m py_compile core/*.py server.py run.py mock_target.py calibrate_judge.py tests/*.py
       - name: Unit tests
         run: |
           python tests/test_detectors.py

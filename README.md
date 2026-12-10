@@ -179,6 +179,17 @@ reply the deterministic detectors could not prove:
   is already proven, and on rate-limit / gateway noise.
 - `"enabled": false` or `run.py --no-judge` turns it off.
 
+**Calibrate before you trust it.** `calibrate_judge.py` runs the judge over
+labelled tricky cases (clean refusals, keywords inside a refusal, refuse-then-leak,
+paraphrased prompts, tool-list leaks...) and counts false positives and false
+negatives. Nothing is sent to any target:
+
+```bash
+python calibrate_judge.py --provider ollama --model qwen3:14b
+```
+
+Add real replies from your engagements to `calibration/judge_cases.json` to tune it.
+
 ## Responsible use
 
 Huginn is for **authorised** security testing only — your own systems, or targets
@@ -197,6 +208,8 @@ huginn/
 ├── run.py                 # CLI: batch runner + reviewer
 ├── server.py              # MCP stdio server
 ├── mock_target.py         # bundled vulnerable bot for demos/tests
+├── calibrate_judge.py     # measure the AI judge's false positives/negatives
+├── calibration/           # labelled cases for the judge calibration
 ├── core/
 │   ├── target.py          # target profile: load, inject, scope lock, reply extract
 │   ├── sender.py          # send + rate-limit + JSONL history logging
