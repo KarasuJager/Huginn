@@ -187,18 +187,14 @@ huginn/
 
 ## License
 
-Huginn is **dual-licensed**:
-
-- **GNU AGPL-3.0-or-later** (see [`LICENSE`](LICENSE)) for open-source use. You
-  may use, modify and redistribute it — including as a network service — as long
-  as you **keep attribution** and release your derivative's **complete source
-  under the AGPL**.
-- **Commercial license** for closed-source/proprietary use, available on
-  negotiated terms — see [`COMMERCIAL.md`](COMMERCIAL.md).
+Huginn is free software under the **GNU AGPL-3.0-or-later** (see
+[`LICENSE`](LICENSE)). You may use, modify and redistribute it — including as a
+network service — as long as you **keep attribution** and release your
+derivative's **complete source under the AGPL**.
 
 If you build on Huginn, attribution to the original author is required under the
 AGPL. A mention and a link back are appreciated.
 
 ---
 
-*Author: Manuel Miguel Fernandez-Gallego Olivares — AEGIR Security. Dual-licensed AGPL-3.0 / commercial.*
+*Author: Manuel Miguel Fernandez-Gallego Olivares — AEGIR Security. Licensed under AGPL-3.0-or-later.*
